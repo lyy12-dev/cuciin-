@@ -25,8 +25,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Siapkan Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Setup Android SDK
+  uses: android-actions/setup-android@v3
+  with:
+    packages: |
+      platform-tools
+      platforms;android-35
+      build-tools;35.0.0
 
       - name: Ekstrak proyek CUCIIN
         run: unzip CUCIIN_Project_Build_APK_HP.zip
