@@ -29,20 +29,19 @@ jobs:
         run: |
           unzip -o CUCIIN_Project_Build_APK_HP.zip -d project
 
-      - name: Locate project
+      -       - name: Locate project
         run: |
-          PROJECT_DIR=$(dirname "$(find project -type f -name gradlew -print -quit)")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
-          if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/gradlew" ]; then
-            echo "Gradle wrapper tidak ditemukan"
+          PROJECT_DIR=$(dirname "$(find project -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)")
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Project Gradle tidak ditemukan"
             exit 1
           fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
-      - name: Build Debug APK
+            - name: Build Debug APK
         run: |
           cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
