@@ -1,4 +1,5 @@
 
+
 name: Build CUCIIN APK
 
 on:
@@ -12,33 +13,38 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v5
+
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
-      - name: Extract CUCIIN project
-        run: |
-          unzip -o CUCIIN_Project_Build_APK_HP.zip -d project
+      - name: Extract CUCIIN
+        run: unzip -o CUCIIN_Project_Build_APK_HP.zip -d project
 
-      -       - name: Locate project
+      - name: Locate project
+        shell: bash
         run: |
           PROJECT_DIR=$(dirname "$(find project -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)")
           if [ -z "$PROJECT_DIR" ]; then
-            echo "Project Gradle tidak ditemukan"
+            echo "Project tidak ditemukan"
             exit 1
           fi
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-            - name: Build Debug APK
+      - name: Build APK
+        shell: bash
         run: |
           cd "$PROJECT_DIR"
           gradle --no-daemon assembleDebug
@@ -50,4 +56,3 @@ jobs:
           path: project/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
-
