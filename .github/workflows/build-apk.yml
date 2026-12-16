@@ -1,0 +1,46 @@
+
+name: Build CUCIIN APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil berkas proyek
+        uses: actions/checkout@v4
+
+      - name: Siapkan Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Siapkan Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Siapkan Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Ekstrak proyek CUCIIN
+        run: unzip CUCIIN_Project_Build_APK_HP.zip
+
+      - name: Pasang Android SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+
+      - name: Bangun APK
+        run: gradle --no-daemon assembleDebug
+        working-directory: CUCIIN_Android_Studio
+
+      - name: Simpan hasil APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CUCIIN-APK
+          path: CUCIIN_Android_Studio/app/build/outputs/apk/debug/app-debug.apk
+          
